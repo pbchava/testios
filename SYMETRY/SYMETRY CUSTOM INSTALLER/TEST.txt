@@ -1,0 +1,14 @@
+[System.Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$body = @{
+    TIPO         = "50000"
+    VALUE_PARAMS = "$($env:COMPUTERNAME)<&>SYMETRY<&>200<&>Prueba de conectividad SSL"
+    DATA         = ""
+} | ConvertTo-Json -Compress
+
+Invoke-RestMethod -Uri "https://aouat.nam.nsroot.net/portal/ServicioWebRest/rest/persistencia/setDataCatQur" `
+    -Method POST `
+    -ContentType "application/json; charset=utf-8" `
+    -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
+    -TimeoutSec 5
