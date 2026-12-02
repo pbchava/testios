@@ -14,3 +14,8 @@
 ; 4. Habilita el acceso a orígenes de datos entre dominios (1406 = 0) en Intranet local (Zona 1)
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Zones\1]
 "1406"=dword:00000000
+
+
+Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings\Zones\1" -Name 1406 -ErrorAction SilentlyContinue
+Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Zones\1" -Name 1406 -ErrorAction SilentlyContinue
+
