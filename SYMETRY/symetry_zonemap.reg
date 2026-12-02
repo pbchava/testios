@@ -19,3 +19,5 @@
 Get-ItemProperty "HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings\Zones\1" -Name 1406 -ErrorAction SilentlyContinue
 Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Zones\1" -Name 1406 -ErrorAction SilentlyContinue
 
+
+
