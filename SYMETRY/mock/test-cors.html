@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test CORS & PNA - SymProcesa_Escaneo</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: #1e1e1e; color: #d4d4d4; padding: 20px; max-width: 900px; margin: auto; }
+        h2 { color: #569cd6; margin-top: 0; }
+        .card { background: #252526; border: 1px solid #3c3c3c; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+        label { display: block; font-size: 12px; color: #9cdcfe; margin-bottom: 4px; }
+        input[type="text"] { width: 100%; box-sizing: border-box; background: #3c3c3c; color: #fff; border: 1px solid #555; padding: 8px; border-radius: 4px; font-family: monospace; margin-bottom: 12px; }
+        .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        button { background: #0e639c; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1177bb; }
+        button.secondary { background: #3a3d41; }
+        button.secondary:hover { background: #4c5055; }
+        pre { background: #141414; border: 1px solid #333; padding: 12px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; font-size: 13px; margin: 6px 0 0 0; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .ok { background: #234d20; color: #89d185; }
+        .err { background: #5a1d1d; color: #f48771; }
+        .warn { background: #4d3e14; color: #cca700; }
+        .note { font-size: 12px; color: #aaaaaa; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <h2>Prueba Cliente CORS / PNA - SymProcesa_Escaneo</h2>
+
+    <div class="card">
+        <label for="endpointUrl">Endpoint del servicio local:</label>
+        <input type="text" id="endpointUrl" value="http://localhost:8448/SymProcesa_Escaneo">
+
+        <div class="row">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="forcePreflight" checked>
+                Forzar Preflight (enviar header custom <code>X-Requested-With</code>)
+            </label>
+
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                <input type="checkbox" id="useTargetAddressSpace" checked>
+                Usar <code>targetAddressSpace: "local"</code> (PNA Chromium/Edge)
+            </label>
+        </div>
+
+        <div class="row" style="margin-bottom:0;">
+            <button onclick="ejecutarGet()">Ejecutar GET</button>
+            <button class="secondary" onclick="ejecutarOptionsDirecto()">Intentar OPTIONS explícito (XHR)</button>
+            <button class="secondary" onclick="limpiar()">Limpiar</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div><strong>Estado:</strong> <span id="statusBadge" class="badge warn">En espera</span></div>
+        <div class="note" style="margin-top:8px;">
+            <strong>Origen actual (<code>window.location.origin</code>):</strong> <span id="currentOrigin"></span>
+        </div>
+    </div>
+
+    <div class="card">
+        <label>1. Request Headers configurados por el cliente (JS):</label>
+        <pre id="reqHeadersOut">-</pre>
+    </div>
+
+    <div class="card">
+        <label>2. Response Headers visibles para JavaScript (filtrados por CORS / Expose-Headers):</label>
+        <pre id="resHeadersOut">-</pre>
+        <p class="note">
+            * Nota de seguridad del navegador: JavaScript solo puede leer headers seguros o los declarados explícitamente en <code>Access-Control-Expose-Headers</code> (ej. <code>Content-Length</code>, <code>Content-Disposition</code>). Los headers propios del preflight (<code>Access-Control-Allow-*</code>) solo se inspeccionan en DevTools (F12 &gt; Network).
+        </p>
+    </div>
+
+    <div class="card">
+        <label>3. Payload recibido (Base64) y decodificación UTF-8:</label>
+        <pre id="payloadOut">-</pre>
+    </div>
+
+    <script>
+        document.getElementById('
