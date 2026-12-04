@@ -1,0 +1,9 @@
+URL TEST
+https://banamexsoadevproxy.banamex.com/omni-account-open/forms/servlet/SmartForm.html?formCode=testOCR&tmFormVersion
+
+##VALIDAR RESPUESTA OPTIONS
+curl.exe -i -X OPTIONS https://localhost:8448/SymProcesa_Escaneo -H "Origin: http://example.com" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Private-Network: true"
+
+
+##VALIDAR RESPUESTA GET
+curl.exe -i -X GET https://localhost:8448/SymProcesa_Escaneo -H "Origin: http://example.com"
