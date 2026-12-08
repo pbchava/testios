@@ -1,0 +1,13 @@
+Posibles causas de que GemFire devuelva null tras migrar a Spring Boot 4:
+
+Compatibilidad / Autoconfig: Desfase de versiones con Spring Boot 4 / Spring 7 o región/caché mal enlazada (PROXY vs CACHING_PROXY / nombre de región).
+
+Serialización: Fallo al serializar/deserializar (PDX o Java Serializable), cambios de serialVersionUID o tipos nuevos (como record / inmutables) al leer/escribir.
+
+Llaves (Key): Diferencia en la llave al hacer put y get (por equals/hashCode, expresión SpEL o serialización de la key).
+
+Expiración: TTL vs. Idle Timeout de 30 min mal aplicado o clock skew entre nodos/cliente.
+
+Red / Sesión: Cache miss por invalidación, desconexión o put que no llega al servidor.
+
+Dato clave para aislarlo: ¿pasa inmediato tras guardar o después de un tiempo, y usas Region directo o Spring Cache (@Cacheable/@CachePut)?
