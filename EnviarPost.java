@@ -123,6 +123,7 @@ public class EnviadorRestConsolidados {
         int totalProcesados = 0;
         int totalOk = 0;
         int totalError = 0;
+        int totalOmitidos = 0;
 
         try (BufferedReader br = new BufferedReader(
                 new InputStreamReader(new FileInputStream(archivoCsv), StandardCharsets.UTF_8));
@@ -164,6 +165,12 @@ public class EnviadorRestConsolidados {
                 String contrato = campos.get(idxContrato).trim();
                 String jsonPayload = campos.get(idxJson).trim();
 
+                // Omitir envío y omitir registro en la salida si CTEN_DCTO_IDUNICO es "x"
+                if (tieneFolioX(jsonPayload)) {
+                    totalOmitidos++;
+                    continue;
+                }
+
                 RespuestaHttp resp = enviarPostJson(cfg, jsonPayload);
                 totalProcesados++;
 
@@ -187,19 +194,27 @@ public class EnviadorRestConsolidados {
                     bw.flush();
                 }
                 if (totalProcesados % 100 == 0) {
-                    System.out.printf("  [%s] Enviados: %d (OK: %d | Error: %d)%n",
-                            archivoCsv.getName(), totalProcesados, totalOk, totalError);
+                    System.out.printf("  [%s] Enviados: %d (OK: %d | Error: %d | Omitidos: %d)%n",
+                            archivoCsv.getName(), totalProcesados, totalOk, totalError, totalOmitidos);
                 }
             }
 
             bw.flush();
-            System.out.printf("  -> Finalizado [%s]: Total=%d | HTTP 2xx=%d | Errores=%d%n",
-                    archivoCsv.getName(), totalProcesados, totalOk, totalError);
+            System.out.printf("  -> Finalizado [%s]: Enviados=%d | HTTP 2xx=%d | Errores=%d | Omitidos=%d%n",
+                    archivoCsv.getName(), totalProcesados, totalOk, totalError, totalOmitidos);
 
         } catch (IOException e) {
             System.err.println("  [ERROR] Fallo leyendo/escribiendo archivo " + archivoCsv.getName() + ": " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    private static boolean tieneFolioX(String jsonPayload) {
+        if (jsonPayload == null || jsonPayload.isEmpty()) {
+            return false;
+        }
+        return jsonPayload.matches("(?s).*\"CTEN_DCTO_IDUNICO\"\\s*:\\s*\"x\".*")
+                || jsonPayload.contains("\"\"CTEN_DCTO_IDUNICO\"\": \"\"x\"\"");
     }
 
     private static RespuestaHttp enviarPostJson(RestConfig cfg, String jsonBody) {
