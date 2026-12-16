@@ -1,0 +1,3 @@
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Private-Network: true
+Access-Control-Expose-Headers: Content-Disposition, Content-Length
